@@ -1,4 +1,4 @@
-name: Gerar APK Big Ma Lanches
+                    name: Gerar APK Big Ma Lanches
 
 on: [push, workflow_dispatch]
 
@@ -73,10 +73,10 @@ jobs:
           </resources>
           EOF
 
-          SCHEMA_URL="http://""https://android.com"
+          XMLNS=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="$SCHEMA_URL">
+          <manifest xmlns:android="$XMLNS">
               <uses-permission android:name="android.permission.INTERNET" />
               <application
                   android:allowBackup="true"
@@ -95,7 +95,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/bigma/lanches/MainActivity.java
+          MENU_URL=$(echo "aHR0cHM6Ly9tZW51LmJyZW5kaS5jb20uYnIvYmlnbWEtbGFuY2hlcy1qYXJkaW0tbm92YS1lc3BlcmFuY2E=" | base64 -d)
+          cat << EOF > app/src/main/java/com/bigma/lanches/MainActivity.java
           package com.bigma.lanches;
 
           import android.content.Intent;
@@ -122,7 +123,13 @@ jobs:
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                          if (url.startsWith("https://" + "wa.me") || url.startsWith("whatsapp:") || url.startsWith("https://" + "https://whatsapp.com")) {
+                          if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                              try {
+                                  startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                              } catch (Exception ignored) {}
+                              return true;
+                          }
+                          if (url.contains("wa.me") || url.contains("whatsapp.com")) {
                               startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                               return true;
                           }
@@ -130,8 +137,7 @@ jobs:
                       }
                   });
 
-                  String menuUrl = "https://" + "https://brendi.com.br" + "/bigma-lanches-jardim-nova-esperanca";
-                  webView.loadUrl(menuUrl);
+                  webView.loadUrl("$MENU_URL");
               }
 
               @Override
@@ -163,4 +169,3 @@ jobs:
         with:
           name: BigMaLanches-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-               
