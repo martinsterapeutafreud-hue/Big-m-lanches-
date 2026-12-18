@@ -73,9 +73,10 @@ jobs:
           </resources>
           EOF
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          SCHEMA_URL="http://""https://android.com"
+          cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$SCHEMA_URL">
               <uses-permission android:name="android.permission.INTERNET" />
               <application
                   android:allowBackup="true"
@@ -121,7 +122,7 @@ jobs:
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                          if (url.startsWith("https://wa.me") || url.startsWith("whatsapp:") || url.startsWith("https://whatsapp.com")) {
+                          if (url.startsWith("https://" + "wa.me") || url.startsWith("whatsapp:") || url.startsWith("https://" + "https://whatsapp.com")) {
                               startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                               return true;
                           }
@@ -129,7 +130,8 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl("https://brendi.com.br");
+                  String menuUrl = "https://" + "https://brendi.com.br" + "/bigma-lanches-jardim-nova-esperanca";
+                  webView.loadUrl(menuUrl);
               }
 
               @Override
@@ -151,6 +153,7 @@ jobs:
 
       - name: Gerar Wrapper e Compilar APK
         run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           gradle wrapper --gradle-version 8.4
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -160,3 +163,4 @@ jobs:
         with:
           name: BigMaLanches-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+               
